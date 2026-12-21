@@ -1,100 +1,152 @@
 <p align="center">
-  <img src="assets/icon.webp" alt="ChromaBeam Icon" width="130" style="border-radius: 50%;" />
+  <img src="assets/icon.webp" alt="CelSuite QR ChromaBeam icon" width="130" style="border-radius: 50%;" />
 </p>
 
-# ChromaBeam — Ultra-High-Speed Air-Gapped Optical File Transfer
+<h1 align="center">CelSuite QR ChromaBeam</h1>
 
 <p align="center">
-  <a href="https://github.com/HenryCarm/ChromaBeam/releases"><img src="https://img.shields.io/github/v/release/HenryCarm/ChromaBeam?color=blue&style=for-the-badge" alt="Latest Release" /></a>
-  <a href="https://github.com/HenryCarm/ChromaBeam/actions"><img src="https://img.shields.io/github/actions/workflow/status/HenryCarm/ChromaBeam/build_and_release.yml?style=for-the-badge" alt="Build Status" /></a>
-  <img src="https://img.shields.io/badge/Platforms-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20Web-emerald?style=for-the-badge" alt="Platforms" />
-  <img src="https://img.shields.io/badge/Air--Gap-100%25%20Offline-purple?style=for-the-badge" alt="Air-Gap Offline" />
+  <b>Optical, air-gapped file transfer over light</b><br/>
+  Native Kotlin Android app · PySide6 desktop suite · LT fountain codes · 1/2/3-bit RGB matrices
 </p>
 
 <p align="center">
-  <img src="assets/banner.webp" alt="ChromaBeam Hero Banner" width="820" style="border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,0.5);" />
+  <a href="https://github.com/HenryJayZ/CelSuite_QR_Chromabeam/releases"><img src="https://img.shields.io/github/v/release/HenryJayZ/CelSuite_QR_Chromabeam?color=5EEAD4&style=for-the-badge" alt="Latest release" /></a>
+  <a href="https://github.com/HenryJayZ/CelSuite_QR_Chromabeam/actions"><img src="https://img.shields.io/github/actions/workflow/status/HenryJayZ/CelSuite_QR_Chromabeam/build_and_release.yml?style=for-the-badge" alt="Build status" /></a>
+  <img src="https://img.shields.io/badge/platforms-Android%20%7C%20Linux%20%7C%20Windows-A78BFA?style=for-the-badge" alt="Platforms" />
+  <img src="https://img.shields.io/badge/network-100%25%20offline-FBBF24?style=for-the-badge" alt="100% offline" />
+</p>
+
+<p align="center">
+  <img src="assets/banner.webp" alt="ChromaBeam banner" width="820" style="border-radius: 14px;" />
 </p>
 
 ---
 
 ## Overview
 
-**ChromaBeam** is an optical air-gapped file transfer protocol designed to overcome the physical bottlenecks of legacy monochrome QR streaming (which tops out at ~128 KB/s). 
+**CelSuite QR ChromaBeam** is an optical file-transfer protocol for devices that must stay
+physically isolated: screens transmit, cameras receive, and nothing ever touches a network,
+Bluetooth radio or cable.
 
-By leveraging **3-bit RGB color multiplexing** and **Luby Transform (LT) Fountain Codes**, ChromaBeam delivers optical throughput of **350–550+ KB/s** across screens and camera lenses with zero physical cables, zero network access, and zero Bluetooth pairing.
+Two implementations share one wire format:
 
----
+- **Android (Kotlin)** – a fully native app (`android/`) with a CameraX receiver, OpenCV
+  tracking, animated matrix sender and Downloads-based file saving.
+- **Desktop (PySide6)** – a unified transmit/receive workstation (`desktop_app.py`) with
+  webcam capture and fullscreen matrix output.
 
-## Key Advantages Over Standard QR Flashing
+The Python implementation in `core/` is the reference: layout constants, the fountain PRNG
+and the packet format are mirrored bit-for-bit in Kotlin and validated by cross-language
+fixtures.
 
-| Feature | Standard QR Streaming (TXQR / QRFileTransfer) | ChromaBeam |
-|---|---|---|
-| **Color Density** | 1-bit Monochrome (Black / White) | **3-bit RGB Multiplexing** (8 distinct optical states per module) |
-| **Matrix Overhead** | Finder patterns & timing grids consume ~40% of the screen | **4 Scaled Corner Anchors** (92%+ screen payload density) |
-| **Packet Loss Resilience** | Dropped frames cause transmission stall or huge Reed-Solomon buffers | **Luby Transform Fountain Codes** (collect any $K(1+\epsilon)$ droplets in any order) |
-| **Decoding Latency** | Complex 2D barcode decode (~15–30 ms per frame) | **Instant Homography Perspective Warp & Center Sampling** ($<2$ ms per frame) |
-| **Throughput** | ~80–120 KB/s @ 30 FPS | **350–550+ KB/s @ 60 FPS** |
+## Highlights
 
----
+| Feature | Detail |
+|---|---|
+| **Multi-mode color** | 1-bit monochrome (2 colors), 2-bit (4 colors), 3-bit RGB (8 colors) |
+| **Grid densities** | 32×32, 48×48, 64×64 with module-scaled anchors |
+| **Fountain coding** | Luby Transform droplets + Robust Soliton distribution, GF(2) incremental solver |
+| **Loss tolerance** | Any K(1+ε) droplets in any order reconstruct the file |
+| **Integrity** | CRC32 per frame rejects blurred/shaken captures before the solver |
+| **Orientation** | 4-way rotation invariance (0°/90°/180°/270°) |
+| **Auto discovery** | Receiver sweeps density, color mode and rotation until a valid packet appears |
+| **Ergonomic anchors** | Four real QR-style 1:1:3:1:1 finder patterns, one per corner |
 
-## Protocol Binary Frame Specification
+## Architecture
 
 ```
-+----------------+----------------+----------------+----------------+-------------------+----------------+
-|  Magic (2B)    |  File ID (2B)  | Total Blocks K |  Droplet Seed  |  Payload Bytes    |  CRC32 (4B)    |
-|  0x43, 0x42    |  uint16_be     | uint16_be (2B) | uint32_be (4B) |  XOR'd Block Data | IEEE 802.3     |
-+----------------+----------------+----------------+----------------+-------------------+----------------+
+┌──────────────────────────┐        light        ┌──────────────────────────┐
+│ Sender                   │  ─────────────────▶ │ Receiver                 │
+│ PySide6 / Kotlin UI      │                     │ Kotlin + OpenCV / PySide6│
+└───────────┬──────────────┘                     └───────────┬──────────────┘
+            │ LTEncoder                                      │ OpticalTracker
+            ▼                                                ▼
+   protocol packet ──▶ color matrix ──▶ camera ──▶ MatrixDecoder
+                                                           │
+                                                           ▼
+                                                     LTDecoder ──▶ file
 ```
 
-- **Magic Bytes (`0x43, 0x42` - "CB")**: Instantly filters background noise, desktop wallpaper textures, and reflections.
-- **Droplet Seed**: Feeds a synchronized 32-bit PRNG (`Mulberry32`) across Python and JavaScript to sample degree $d$ from the Robust Soliton distribution.
-- **CRC32**: Validates payload integrity, discarding motion-blurred or rolling-shutter frames prior to Gaussian elimination.
+### Frame format
 
----
+```
++-----------+----------+----------+----------+----------+-----------+----------+
+| Magic (2B)| File ID  | K blocks | Block sz | Seed     | Payload   | CRC32    |
+| 0x43 0x42 | uint16_be| uint16_be| uint16_be| uint32_be| blockSize | uint32_be|
++-----------+----------+----------+----------+----------+-----------+----------+
+```
 
-## Optical RGB Color Encoding
+The sender prepends a metadata block to the file before fountain encoding:
 
-| 3-Bit Value | Red (R) | Green (G) | Blue (B) | Visual Color | Hex |
-|:---:|:---:|:---:|:---:|:---:|:---:|
-| `000` | 0 | 0 | 0 | **Black** | `#000000` |
-| `001` | 0 | 0 | 255 | **Blue** | `#0000FF` |
-| `010` | 0 | 255 | 0 | **Green** | `#00FF00` |
-| `011` | 0 | 255 | 255 | **Cyan** | `#00FFFF` |
-| `100` | 255 | 0 | 0 | **Red** | `#FF0000` |
-| `101` | 255 | 0 | 255 | **Magenta** | `#FF00FF` |
-| `110` | 255 | 255 | 0 | **Yellow** | `#FFFF00` |
-| `111` | 255 | 255 | 255 | **White** | `#FFFFFF` |
+```
+[ filesize uint32 ][ nameLen uint8 ][ name ][ mimeLen uint8 ][ mime ]
+```
 
----
+### Matrix geometry
 
-## Quick Start & Usage
+- Four 7-module finder patterns (`1:1:3:1:1`) in **all four corners**, each with a
+  1-module white separator. Four measured anchors give a true projective homography,
+  not three points plus a guessed fourth.
+- Calibration swatches (black, red, green, blue, white) on the top border.
+- Alternating timing tracks on the top and bottom borders.
+- Every remaining cell is a data cell, filled row-major.
 
-### 1. Launch Desktop Application (PySide6)
-To launch the desktop transmitter and receiver on Linux or Windows:
+## Quick start
+
+### Android
 
 ```bash
-/home/henry/Documents/Projects/Python/venv/bin/python desktop_app.py
+cd android
+./gradlew :app:assembleRelease
+# APK: android/app/build/outputs/apk/release/app-release.apk
 ```
 
-### 2. Launch Universal Mobile / Web App (Zero Install)
-To beam to any mobile phone without installing an app:
+Or open `android/` in Android Studio. The app asks for camera permission only when the
+receiver starts; received files are written to `Downloads/ChromaBeam` on Android 10+.
+
+### Desktop
 
 ```bash
-/home/henry/Documents/Projects/Python/venv/bin/python web/server.py
+pip install -r requirements-desktop.txt
+python desktop_app.py
 ```
-- Open `http://<YOUR_LAN_IP>:8080` in Chrome, Safari, Brave, or Firefox.
-- Switch to the **"Optical Receiver"** tab and tap **"START CAMERA RECEIVER"**.
-- Aim at the sender screen $\rightarrow$ droplets assemble $\rightarrow$ file saves automatically!
 
-### 3. Build & Deploy Hub (GUI)
-To monitor cloud builds and install the Android `.apk` via ADB with one click:
+Use **Beam Sender** to pick a file and project the matrix, and **Optical Receiver** to
+scan it with a webcam.
+
+## Testing
 
 ```bash
-/home/henry/Documents/Projects/Python/venv/bin/python build_monitor_gui.py
+# Python reference suite
+python -m pytest tests/ -q
+
+# Kotlin/Android parity suite
+cd android && ./gradlew :app:testDebugUnitTest
 ```
 
----
+The Python suite covers protocol round-trips, fountain recovery, tracker behaviour and
+full optical loopbacks (rotation, tilt, blur, noise, UI clutter, file transfer). The Kotlin
+suite compares the native port against fixtures generated by the Python reference:
 
-<p align="center">
-  <img src="assets/banner_green.webp" alt="ChromaBeam Footer Banner" width="820" style="border-radius: 14px;" />
-</p>
+```bash
+python scripts/generate_parity_vectors.py --source .
+```
+
+## Repository layout
+
+```
+core/                 Python reference protocol, fountain and matrix
+desktop_app.py        PySide6 unified desktop app
+desktop_receiver/     OpenCV tracker, color classifier, headless receiver
+android/              Native Kotlin Android app (Gradle project)
+scripts/              Parity-fixture generator, desktop packaging
+tests/                Python test suite
+docs/                 Architecture notes and changelog
+assets/               Icons, banner and wallpaper
+```
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Changelog](docs/CHANGELOG.md)
+- [Android module](android/README.md)
