@@ -23,7 +23,6 @@
 - Reconstructed file extraction now skips the metadata prefix and keeps the file tail
   (`split_file_stream`); previously the saved file started with metadata bytes and was
   truncated.
-- JS matrix renderer paints the white anchor separator like the Python reference.
 
 ### Changed
 - Retired the Kivy Android WebView shell, the web receiver and the offline single-file
