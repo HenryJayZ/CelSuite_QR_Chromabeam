@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/HenryJayZ/CelSuite_QR_Chromabeam/releases"><img src="https://img.shields.io/github/v/release/HenryJayZ/CelSuite_QR_Chromabeam?color=5EEAD4&style=for-the-badge" alt="Latest release" /></a>
-  <a href="https://github.com/HenryJayZ/CelSuite_QR_Chromabeam/actions"><img src="https://img.shields.io/github/actions/workflow/status/HenryJayZ/CelSuite_QR_Chromabeam/build_and_release.yml?style=for-the-badge" alt="Build status" /></a>
+  <a href="https://github.com/HenryJayZ/CelSuite_QR_Chromabeam/actions"><img src="https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI" /></a>
   <img src="https://img.shields.io/badge/platforms-Android%20%7C%20Linux%20%7C%20Windows-A78BFA?style=for-the-badge" alt="Platforms" />
   <img src="https://img.shields.io/badge/network-100%25%20offline-FBBF24?style=for-the-badge" alt="100% offline" />
 </p>
