@@ -30,8 +30,8 @@ Bluetooth radio or cable.
 
 Two implementations share one wire format:
 
-- **Android (Kotlin)** – a fully native app (`android/`) with a CameraX receiver, OpenCV
-  tracking, animated matrix sender and Downloads-based file saving.
+- **Android (Kotlin)** – a fully native app (`android/`) with a CameraX receiver, pure-Kotlin
+  optical tracking, animated matrix sender and Downloads-based file saving.
 - **Desktop (PySide6)** – a unified transmit/receive workstation (`desktop_app.py`) with
   webcam capture and fullscreen matrix output.
 
@@ -51,13 +51,14 @@ fixtures.
 | **Orientation** | 4-way rotation invariance (0°/90°/180°/270°) |
 | **Auto discovery** | Receiver sweeps density, color mode and rotation until a valid packet appears |
 | **Ergonomic anchors** | Four real QR-style 1:1:3:1:1 finder patterns, one per corner |
+| **Tiny Android APK** | ~1.1 MB release build: no native imaging payload, R8 + resource shrinking |
 
 ## Architecture
 
 ```
 ┌──────────────────────────┐        light        ┌──────────────────────────┐
 │ Sender                   │  ─────────────────▶ │ Receiver                 │
-│ PySide6 / Kotlin UI      │                     │ Kotlin + OpenCV / PySide6│
+│ PySide6 / Kotlin UI      │                     │ Kotlin / PySide6         │
 └───────────┬──────────────┘                     └───────────┬──────────────┘
             │ LTEncoder                                      │ OpticalTracker
             ▼                                                ▼

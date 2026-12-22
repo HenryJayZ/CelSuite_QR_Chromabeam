@@ -53,16 +53,16 @@ calibration swatches.
 
 - `core/Protocol.kt`, `core/Fountain.kt`, `core/ColorMatrix.kt` – direct ports.
 - `core/TrackerCore.kt` – the entire tracker pipeline operating on an `IntArray`
-  grayscale frame. No OpenCV dependency, so it runs under JUnit on the JVM.
-- `core/OpenCvTracker.kt` – OpenCV glue: grayscale conversion, contour candidates,
-  perspective warp and cell sampling.
+  grayscale frame. No native dependency, so it runs under JUnit on the JVM.
+- `core/ImagePipeline.kt` – pure-Kotlin RGBA conversion, grayscale, perspective warp and
+  cell sampling; the Android receiver carries no OpenCV payload.
 - `core/MatrixDecoder.kt` – density/mode/rotation sweep with a cached fast path.
 - `core/TransferSession.kt` – sender packet source, receiver LT session and metadata-aware
   file extraction.
 - `ui/` – `MatrixView` (crisp cell bitmap + beam sweep), `CameraController` (CameraX
   RGBA analysis), `TrackerOverlayView`, sender and receiver panels.
 
-Camera frames are RGBA_8888 from CameraX, converted to RGB by OpenCV. Analysis is
+Camera frames are RGBA_8888 from CameraX, converted to packed RGB in pure Kotlin. Analysis is
 throttled and runs on a single background executor; UI updates are posted to the main
 thread.
 

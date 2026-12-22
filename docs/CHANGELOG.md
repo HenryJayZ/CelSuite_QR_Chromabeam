@@ -1,5 +1,16 @@
 # Changelog
 
+## 2612.22.2
+
+### Changed
+- Android receiver is now 100% pure Kotlin: grayscale conversion, perspective warp and
+  cell sampling moved from OpenCV into `core/ImagePipeline.kt`. The OpenCV dependency is
+  gone entirely.
+- Release builds enable R8 minification and resource shrinking.
+- The release APK dropped from **47.5 MB to 1.1 MB** with the same user-facing features.
+- Desktop packaging trims Qt translations/plugins and unused Python packages, and uses
+  headless OpenCV to avoid shipping a second Qt copy.
+
 ## 2612.22.1
 
 ### Changed
