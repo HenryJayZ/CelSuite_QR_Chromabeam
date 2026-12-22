@@ -150,3 +150,7 @@ assets/               Icons, banner and wallpaper
 - [Architecture](docs/ARCHITECTURE.md)
 - [Changelog](docs/CHANGELOG.md)
 - [Android module](android/README.md)
+
+<p align="center">
+  <img src="assets/footer.webp" alt="CelSuite footer" width="100%" />
+</p>

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2612.22.1
+
+### Changed
+- Brand refresh from the new woven wallpaper: circular icon (WebP/PNG/ICO and Android
+  launcher mipmaps), full-width footer strip and the master wallpaper itself.
+
 ## 2612.22.0
 
 ### Changed
