@@ -22,7 +22,7 @@ updated.
 
 | Module | Responsibility |
 |---|---|
-| `protocol.py` | 12-byte big-endian header, CRC32 trailer, file metadata block, stream splitting |
+| `protocol.py` | 14-byte big-endian v2 header (uint32 block count), CRC32 trailer, file metadata block, stream splitting |
 | `fountain.py` | Mulberry32 PRNG, Robust Soliton CDF, droplet sampling, LT encoder/decoder |
 | `color_matrix.py` | Grid layout, palettes, finder anchors, separators, calibration/timing cells, pack/unpack |
 

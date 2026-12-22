@@ -1,5 +1,27 @@
 # Changelog
 
+## 2612.22.0
+
+### Changed
+- **Protocol v2**: the block count is now `uint32` (header is 14 bytes instead of 12), removing
+  the 65,535-block ceiling. Matrix capacities now allow streams from ~4.7 MiB up to ~69 MiB
+  per transfer depending on density and color mode, instead of silently wrapping.
+- Sender block size uses the shared `PACKET_OVERHEAD` constant (header + CRC), so a packet can
+  never overflow the matrix cell budget after a header change.
+
+### Fixed
+- Robust Soliton CDF is cached per K in Python and Kotlin. Previously every droplet rebuilt
+  the O(K) distribution, which made large transfers quadratic.
+- LT decoder reduction now only visits indices present in the droplet instead of every solved
+  block, removing another O(K) cost per droplet.
+- Sender capacity guards: files over the 4 GB metadata limit and block sizes outside the
+  protocol field are rejected with a clear message instead of producing corrupt frames.
+- Android: added launcher icons for all densities.
+
+### Added
+- Large-transfer tests: 512 KB with 30% loss in Python and 256 KB with 30% loss in Kotlin.
+- uint32 block-count round-trip tests in both languages.
+
 ## 2612.21.1
 
 ### Added

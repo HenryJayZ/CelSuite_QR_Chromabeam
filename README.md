@@ -72,7 +72,7 @@ fixtures.
 ```
 +-----------+----------+----------+----------+----------+-----------+----------+
 | Magic (2B)| File ID  | K blocks | Block sz | Seed     | Payload   | CRC32    |
-| 0x43 0x42 | uint16_be| uint16_be| uint16_be| uint32_be| blockSize | uint32_be|
+| 0x43 0x42 | uint16_be| uint32_be| uint16_be| uint32_be| blockSize | uint32_be|
 +-----------+----------+----------+----------+----------+-----------+----------+
 ```
 
