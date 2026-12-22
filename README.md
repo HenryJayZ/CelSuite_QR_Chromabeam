@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icon.webp" alt="CelSuite QR ChromaBeam icon" width="130" style="border-radius: 50%;" />
+  <img src="assets/icon.webp" alt="CelSuite QR ChromaBeam icon" width="130" style="border-radius: 22%;" />
 </p>
 
 <h1 align="center">CelSuite QR ChromaBeam</h1>
