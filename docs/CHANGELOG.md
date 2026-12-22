@@ -9,7 +9,8 @@
 - Release builds enable R8 minification and resource shrinking.
 - The release APK dropped from **47.5 MB to 1.1 MB** with the same user-facing features.
 - Desktop packaging trims Qt translations/plugins and unused Python packages, and uses
-  headless OpenCV to avoid shipping a second Qt copy.
+  headless OpenCV to avoid shipping a second Qt copy. Measured release binaries:
+  Linux onefile **86.1 MB** (was 99.3 MB) and Windows **62.5 MB** (was 65.7 MB).
 
 ## 2612.22.1
 
